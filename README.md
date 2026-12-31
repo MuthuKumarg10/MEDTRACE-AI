@@ -44,7 +44,6 @@ Metraisin AI brings those files into one workspace. OCR reads scanned pages, a l
 <img width="2816" height="1536" alt="development-progress" src="https://github.com/user-attachments/assets/1bb998e2-1032-4407-b11d-ba76d0e89d6c" />
 <div align="center">
 <p align="center">
-  <img src="assets/images/development-history.png" alt="Seven development phases from problem definition to testing" width="100%">
   <br><em>Figure 1. Development plan across seven phases.</em>
 </p>
 
@@ -56,7 +55,6 @@ The AI layer combines ready-made components: Tesseract for OCR, spaCy with Micro
 <img width="2816" height="1536" alt="development-history" src="https://github.com/user-attachments/assets/1ccbc0d4-c6eb-465d-bdab-163317bb9ae7" />
 <div align="center">
 <p align="center">
-  <img src="assets/images/development-progress.png" alt="Project areas and demonstration flow from sign-in to AI copilot" width="100%">
   <br><em>Figure 2. Project areas and the intended demonstration flow.</em>
 </p>
 
