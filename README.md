@@ -46,7 +46,7 @@ Metraisin AI brings those files into one workspace. OCR reads scanned pages, a l
 | 🗓️ Patient timeline | Linked events in date order | 🔜 Planned |
 
 ## AI development history and architecture
-
+<img src="PASTE_HISTORY_URL_HERE" alt="Seven development phases from problem definition to testing" width="100%">
 <p align="center">
   <img src="assets/images/development-history.png" alt="Seven development phases from problem definition to testing" width="100%">
   <br><em>Figure 1. Development plan across seven phases.</em>
@@ -57,7 +57,7 @@ The plan moves from the problem (fragmented records) through system design, the 
 The AI layer combines ready-made components: Tesseract for OCR, spaCy with Microsoft Presidio for identifier detection, and Gemini, OpenAI or Anthropic for answers. This project trains no model of its own. More in [AI development](docs/AI_DEVELOPMENT.md).
 
 ## Meaningful development process
-
+<img src="PASTE_PROGRESS_URL_HERE" alt="Project areas and demonstration flow from sign-in to AI copilot" width="100%">
 <p align="center">
   <img src="assets/images/development-progress.png" alt="Project areas and demonstration flow from sign-in to AI copilot" width="100%">
   <br><em>Figure 2. Project areas and the intended demonstration flow.</em>
