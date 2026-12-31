@@ -2,7 +2,10 @@
 
 # 🩺 Metraisin AI
 
-### From scattered medical records to traceable answers
+### From scattered medical records to traceable answers<img width="2816" height="1536" alt="development-progress" src="https://github.com/user-attachments/assets/279c7cd7-a35f-48d8-8bf9-3c008763c523" />
+<img width="2816" height="1536" alt="development-history" src="https://github.com/user-attachments/assets/8c82b7c9-c39a-4026-9366-10994900c15c" />
+
+
 
 **Medical document intelligence, built in this codebase as *MedTrace AI*.**<br>
 Upload clinical documents, extract their text, redact identifiers and ask questions with page citations.
