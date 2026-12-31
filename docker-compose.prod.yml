@@ -1,0 +1,142 @@
+version: "3.8"
+
+networks:
+  medtrace_prod_net:
+    driver: bridge
+
+volumes:
+  postgres_prod_data:
+  redis_prod_data:
+  minio_prod_data:
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: medtrace-prod-postgres
+    restart: always
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-medtrace}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-medtrace_prod_secret}
+      POSTGRES_DB: ${POSTGRES_DB:-medtrace_ai}
+    volumes:
+      - postgres_prod_data:/var/lib/postgresql/data
+    networks:
+      - medtrace_prod_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-medtrace} -d $${POSTGRES_DB:-medtrace_ai}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  redis:
+    image: redis:7-alpine
+    container_name: medtrace-prod-redis
+    restart: always
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_prod_data:/data
+    networks:
+      - medtrace_prod_net
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+
+  minio:
+    image: minio/minio:latest
+    container_name: medtrace-prod-minio
+    restart: always
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-medtrace_admin}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-medtrace_minio_secret}
+    volumes:
+      - minio_prod_data:/data
+    networks:
+      - medtrace_prod_net
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: medtrace-prod-backend
+    restart: always
+    command: ["uvicorn", "app.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000", "--workers", "4"]
+    environment:
+      ENVIRONMENT: production
+      DEBUG: "false"
+      APP_PORT: "8000"
+      LOG_LEVEL: INFO
+      LOG_FORMAT: json
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-medtrace}:${POSTGRES_PASSWORD:-medtrace_prod_secret}@postgres:5432/${POSTGRES_DB:-medtrace_ai}
+      REDIS_URL: redis://redis:6379/0
+      S3_ENDPOINT_URL: http://minio:9000
+      S3_ACCESS_KEY: ${MINIO_ROOT_USER:-medtrace_admin}
+      S3_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-medtrace_minio_secret}
+      S3_BUCKET_NAME: ${S3_BUCKET_NAME:-medtrace-clinical-records}
+      JWT_SECRET: ${SECRET_KEY:-prod_super_secret_jwt_key_32_characters_long_min}
+      LLM_PROVIDER: ${LLM_PROVIDER:-gemini}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      CORS_ORIGINS: "[\"http://localhost\", \"https://medtrace.ai\"]"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+    networks:
+      - medtrace_prod_net
+
+  worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: medtrace-prod-worker
+    restart: always
+    command: ["python", "-m", "arq", "app.workers.tasks.WorkerSettings"]
+    environment:
+      ENVIRONMENT: production
+      DEBUG: "false"
+      LOG_LEVEL: INFO
+      LOG_FORMAT: json
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-medtrace}:${POSTGRES_PASSWORD:-medtrace_prod_secret}@postgres:5432/${POSTGRES_DB:-medtrace_ai}
+      REDIS_URL: redis://redis:6379/0
+      S3_ENDPOINT_URL: http://minio:9000
+      S3_ACCESS_KEY: ${MINIO_ROOT_USER:-medtrace_admin}
+      S3_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-medtrace_minio_secret}
+      S3_BUCKET_NAME: ${S3_BUCKET_NAME:-medtrace-clinical-records}
+      JWT_SECRET: ${SECRET_KEY:-prod_super_secret_jwt_key_32_characters_long_min}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+    networks:
+      - medtrace_prod_net
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: medtrace-prod-frontend
+    restart: always
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    networks:
+      - medtrace_prod_net

@@ -1,0 +1,54 @@
+# Flutter / Dart
+**/.dart_tool/
+**/build/
+**/.pub-cache/
+**/.pub/
+**/.flutter-plugins-dependencies
+**/.flutter-plugins
+**/coverage/
+.widget_preview/
+
+# Chrome profiles and debugging artifacts
+**/chrome-device/
+**/.local-storage/
+
+# Python
+**/__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+**/.venv/
+**/venv/
+**/.pytest_cache/
+**/.mypy_cache/
+**/.ruff_cache/
+htmlcov/
+.coverage
+.coverage.*
+
+# Secrets and Environment
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.cert
+
+# Database / Storage Local volumes
+postgres_data/
+redis_data/
+minio_data/
+storage_data/
+*.dump
+dump.rdb
+
+# IDEs & System
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.DS_Store
+Thumbs.db
+*.log
